@@ -67,9 +67,20 @@ jobs:
           category: Trivy
           wait-for-processing: true
 
-      - name: Publicar imagen (solo en push a main)
+      - name: Push to ACR
         if: github.ref == 'refs/heads/main'
         run: |
-          docker tag devops-app:${{ github.sha }} ${{ secrets.DOCKERHUB_USERNAME }}/devops-app:${{ github.sha }}
-          echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
-          docker push ${{ secrets.DOCKERHUB_USERNAME }}/devops-app:${{ github.sha }}
+          echo "${{ secrets.ACR_PASSWORD }}" | docker login \
+            "${{ secrets.ACR_LOGIN_SERVER }}" \
+            -u "${{ secrets.ACR_USERNAME }}" --password-stdin
+          docker tag devops-app:${{ github.sha }} \
+            ${{ secrets.ACR_LOGIN_SERVER }}/devops-app:${{ github.sha }}
+          docker push ${{ secrets.ACR_LOGIN_SERVER }}/devops-app:${{ github.sha }}
+
+      #- name: Publicar imagen (solo en push a main)
+      #  if: github.ref == 'refs/heads/main'
+      #  run: |
+      #    docker tag devops-app:${{ github.sha }} ${{ secrets.DOCKERHUB_USERNAME }}/devops-app:${{ github.sha }}
+      #    echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
+      #    docker push ${{ secrets.DOCKERHUB_USERNAME }}/devops-app:${{ github.sha }}
+
