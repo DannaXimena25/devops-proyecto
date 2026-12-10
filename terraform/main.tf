@@ -44,6 +44,7 @@ resource "azurerm_kubernetes_cluster" "aks" {
   tags = {
     environment = var.environment
     project     = "devops-academia"
+    demo_lab    = "s45-final"
   }
 }
 
