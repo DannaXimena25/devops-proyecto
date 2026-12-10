@@ -7,20 +7,20 @@ resource "azurerm_resource_group" "main" {
   }
 }
 
-resource "azurerm_virtual_network" "main" {
-  name                = "vnet-${var.environment}-devops"
-  resource_group_name = azurerm_resource_group.main.name
-  location            = azurerm_resource_group.main.location
-  address_space       = ["10.0.0.0/16"]
-}
+#resource "azurerm_virtual_network" "main" {
+#  name                = "vnet-${var.environment}-devops"
+#  resource_group_name = azurerm_resource_group.main.name
+#  location            = azurerm_resource_group.main.location
+#  address_space       = ["10.0.0.0/16"]
+#}
 
-resource "azurerm_storage_account" "main" {
-  name                     = "st${var.environment}devopsdannbg"
-  resource_group_name      = azurerm_resource_group.main.name
-  location                 = azurerm_resource_group.main.location
-  account_tier             = "Standard"
-  account_replication_type = "LRS"
-}
+#resource "azurerm_storage_account" "main" {
+#  name                     = "st${var.environment}devops${substr(md5(var.environment), 0, 5)}"
+#  resource_group_name      = azurerm_resource_group.main.name
+#  location                 = azurerm_resource_group.main.location
+#  account_tier             = "Standard"
+#  account_replication_type = "LRS"
+#}
 
 resource "azurerm_kubernetes_cluster" "aks" {
   name                = "aks-${var.environment}-devops"
@@ -34,6 +34,9 @@ resource "azurerm_kubernetes_cluster" "aks" {
     vm_size    = var.vm_size
   }
 
+  oidc_issuer_enabled       = true
+  workload_identity_enabled = true
+
   identity {
     type = "SystemAssigned"
   }
@@ -44,6 +47,7 @@ resource "azurerm_kubernetes_cluster" "aks" {
   }
 }
 
+# Agregar en terraform/main.tf
 resource "azurerm_container_registry" "acr" {
   name                = "acrdevops${var.environment}${random_string.suffix.result}"
   resource_group_name = azurerm_resource_group.main.name
